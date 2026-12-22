@@ -1,4 +1,4 @@
 window.KASSA = {
   url: "https://rsdxjxrysbhdyuaowewe.supabase.co",
-  key: "KALITNI_BU_YERGA_QOYING"
+  key: sb_publishable_6ZrO8pvKZXOymWP-zV3bWQ_Y8XET70i
 };
