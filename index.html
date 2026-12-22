@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><title>Restoran kassasi</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Rishton kulolchiligi: oq sir, kobalt, feruza; anor rangi faqat ogohlantirish uchun */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#111a30,#eef2fb);--mut:light-dark(#56607a,#a3aec8);--pan:light-dark(#eef1f8,#172036);--line:light-dark(#d3d9e8,#2b3654);--cob:light-dark(#12399a,#2a57c9);--link:light-dark(#12399a,#9db9ff);--tur:light-dark(#b9e8ea,#14545c);--red:light-dark(#c4183a,#ff7088)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,5vw,38px);line-height:1.05;font-weight:700}h2{font-size:20px;line-height:1.2}
+button,input,select{font:inherit;color:inherit}button{min-height:44px;border:0;border-radius:8px;background:var(--pan);padding:8px 16px;cursor:pointer;font-weight:600}
+button.go{background:var(--cob);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px}
+:focus-visible{outline:3px solid #19a7b5;outline-offset:2px}
+.mut{color:var(--mut);font-size:14px}.red{color:var(--red);font-weight:600}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--cob);color:#fff;padding:10px max(16px,3vw);display:flex;gap:6px 24px;align-items:center;flex-wrap:wrap}
+header b{font-size:19px;margin-right:auto;overflow-wrap:anywhere}nav{display:flex;gap:4px}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px;min-height:44px}
+nav a[aria-current]{background:#fff;color:#12399a}
+main{max-width:1240px;margin:auto;padding:24px max(16px,3vw) 110px;display:grid;gap:20px}
+#off{font-size:14px;text-align:center;padding:8px 16px;background:var(--red);color:var(--bg)}
+@media(max-width:640px){nav{position:fixed;inset:auto 0 0;background:var(--cob);z-index:5;padding:6px;justify-content:space-between}nav a{padding:10px 6px;font-size:14px;flex:1;text-align:center}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tb{min-height:128px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;padding:14px;border-radius:12px;font-weight:500}
+.tb strong{font-size:24px;line-height:1.1}.tb.on{background:var(--cob);color:#fff}.tb.rdy{background:var(--tur);color:var(--ink)}
+.ord{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:24px;align-items:start}
+.cats{display:flex;gap:6px;padding:3px}.cats button{flex:none}.cats [aria-pressed=true],.seg [aria-pressed=true]{background:var(--cob);color:#fff}
+.dish{min-height:96px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:6px;border-radius:12px}
+.chk{background:var(--pan);border-radius:12px;padding:18px;display:grid;gap:12px;position:sticky;top:12px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.q{display:flex;align-items:center;gap:4px}.q button{background:var(--bg);width:44px;padding:0;font-size:20px}.q span{min-width:28px;text-align:center}
+.tot{font-size:30px;font-weight:700}#bar{display:none}@media(min-width:861px){.chk [data-a=chk]{display:none}}
+@media(max-width:860px){.ord{grid-template-columns:minmax(0,1fr)}.chk{position:static}#bar{display:flex;position:sticky;bottom:12px;justify-content:space-between;z-index:4}.ord.c .mn{display:none}.ord.c #bar{display:none}.ord:not(.c) .chk{display:none}}
+@media(max-width:640px){#bar{bottom:68px}}
+.kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
+.tk{border-radius:12px;background:var(--pan);overflow:hidden}.tk>div:first-child{background:var(--cob);color:#fff;padding:12px 16px}.tk.new>div:first-child{background:var(--tur);color:var(--ink)}.tk ul{list-style:none;margin:0;padding:12px 16px;font-size:18px;display:grid;gap:8px}.tk button{margin:0 16px 16px;width:calc(100% - 32px)}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;color:var(--mut);font-weight:500}td,th{padding:10px 8px;border-bottom:1px solid var(--line)}.r{text-align:right}
+@media(max-width:560px){td,th{padding:10px 4px;font-size:14px}.hm{display:none}td button{padding:8px 10px}}
+.rep{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px}@media(max-width:760px){.rep{grid-template-columns:minmax(0,1fr)}}
+.big{font-size:clamp(38px,8vw,64px);font-weight:700;line-height:1}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.kp b{display:block;font-size:22px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:220px;border-bottom:2px solid var(--ink)}.bars div{flex:1;background:var(--cob);border-radius:4px 4px 0 0;min-height:1px}
+.lb{display:flex;gap:4px;font-size:13px;color:var(--mut)}.lb span{flex:1;text-align:center}
+.hb{display:grid;gap:3px;margin-bottom:12px}.hb i{display:block;height:8px;border-radius:4px;background:#19a7b5}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:22px;width:min(440px,calc(100vw - 32px));max-height:88vh;overflow:auto}dialog::backdrop{background:#0009}dialog form,dialog .f{display:grid;gap:14px}label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:9;max-width:90vw}#toast:empty{display:none}
+[hidden]{display:none!important}.gate{max-width:440px;width:100%;margin:4vh auto;display:grid;gap:18px}.gate form,.f{display:grid;gap:14px}.gate form{background:var(--pan);padding:20px;border-radius:12px}
+.pl{background:none;color:var(--link)}.note{background:var(--tur);padding:12px 16px;border-radius:8px}.end{justify-content:flex-end;gap:6px}.nw{flex-wrap:nowrap}.ce{text-align:center}.code{letter-spacing:.06em;user-select:all}
+.chk button:not(.go){background:var(--bg)}section>h2{margin-bottom:12px}form.two{align-items:end}form.two .go{grid-column:1/-1}main form.two{background:var(--pan);padding:18px;border-radius:12px}
+[aria-busy] button{pointer-events:none}[aria-busy] main,[aria-busy] dialog{opacity:.6}
+@media(max-width:640px){nav a{flex:1 1 auto;font-size:13px;padding:11px 3px;white-space:nowrap}nav{gap:2px;padding:6px 4px}}
+@media print{body>*:not(dialog),.np{display:none!important}dialog{position:static;width:100%;max-height:none;padding:0}dialog::backdrop{display:none}}
+</style></head><body>
+<header hidden><b id="rname"></b><nav></nav></header><p id="off" role="status" hidden></p><main id="app"></main>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg'),toastEl=$('#toast');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let lang=LS.get('kassa-til')||'uz';
+const R={"Zal":"Зал","Oshxona":"Кухня","Ombor":"Склад","Hisobot":"Отчёт","Menyu":"Меню","Sozlama":"Настройки","Kirish":"Войти","Ro'yxatdan o'tish":"Регистрация","Parol, kamida 8 belgi":"Пароль, минимум 8 символов","Parolni unutdim":"Забыли пароль?","Akkauntim bor":"У меня есть аккаунт","Yangi akkaunt ochish":"Создать аккаунт","Pochtangizga xat yubordik. Undagi havolani bosing, keyin shu yerda kiring.":"Мы отправили письмо. Нажмите ссылку в нём, затем войдите здесь.","Avval emailni yozing":"Сначала введите email","Yangi parol":"Новый пароль","Parol o'zgardi":"Пароль изменён","Restoran kassasi":"Касса ресторана","Buyurtma, oshxona, ombor va hisobot bitta joyda.":"Заказы, кухня, склад и отчёты в одном месте.",
+"Xush kelibsiz":"Добро пожаловать","Yangi restoran ochish":"Создать ресторан","Restoran nomi":"Название ресторана","Ismingiz":"Ваше имя","Ochish":"Создать","Xodim bo'lib qo'shilish":"Присоединиться как сотрудник","Taklif kodi":"Код приглашения","Kodni restoran egasi beradi.":"Код даёт владелец ресторана.","Qo'shilish":"Присоединиться","Chiqish":"Выйти",
+"ta stol band":"столов занято","Bo'sh":"Свободен","o'rin":"мест","daqiqa":"мин","Taom tayyor":"Блюдо готово","Yuborilmagan":"Не отправлено","Hali stol yo'q.":"Столов пока нет.","Restoran egasi stol va menyu qo'shishi kerak.":"Владелец должен добавить столы и меню.","Namuna menyu va stollarni qo'shish":"Добавить пример меню и столов","Stol qo'shish":"Добавить стол","Taom qidirish":"Поиск блюда","Topilmadi.":"Ничего не найдено.","To'xtatilgan":"На стопе","Sotuvda":"В продаже","Chek":"Чек","ta":"шт","Taom qo'shish":"Добавить блюдо","Menyudan taom tanlang.":"Выберите блюда из меню.","yuborilmagan":"не отправлено","Yangi":"Новый","Tayyorlanmoqda":"Готовится","Tayyor":"Готово","Berildi":"Подано","Bekor qilish":"Отменить","Taomlar":"Блюда","Xizmat":"Обслуживание","Chegirma":"Скидка","Oshxonaga yuborish":"Отправить на кухню","Oshxonaga yuborildi":"Отправлено на кухню","Hisobni yopish":"Закрыть счёт","Avval yuborilmagan taomlarni oshxonaga yuboring":"Сначала отправьте новые блюда на кухню",
+"Navbat bo'sh.":"Очередь пуста.","Boshlash":"Начать","Mijozga berildi":"Подано гостю","daq":"мин","Mijoz bergan naqd pul (qaytim uchun)":"Наличные от гостя (для сдачи)","Qaytim":"Сдача","Berilgan pul yetarli emas":"Наличных недостаточно","Naqd":"Наличные","Karta":"Карта","Bekor":"Отмена","Saqlash":"Сохранить","Jami":"Итого","Bu fiskal chek emas.":"Это не фискальный чек.","Yopish":"Закрыть","Chop etish":"Печать",
+"Qoldiq qiymati":"Стоимость остатков","Mahsulot qo'shish":"Добавить продукт","Kam qoldi":"Заканчивается","Mahsulot":"Продукт","Qoldiq":"Остаток","Minimum":"Минимум","Tannarx":"Себестоимость","Kirim":"Приход","Tahrir":"Изменить","Miqdor":"Количество","1 birlik narxi, so'm":"Цена за единицу, сум","Nomi":"Название","Birlik":"Единица","Mahsulot yo'q. Avval mahsulot qo'shing.":"Продуктов нет. Добавьте первый.",
+"Bugun":"Сегодня","7 kun":"7 дней","30 kun":"30 дней","Savdo":"Продажи","Yalpi foyda":"Валовая прибыль","ijara va maoshsiz":"без аренды и зарплат","Mahsulot tannarxi":"Себестоимость продуктов","Cheklar":"Чеки","O'rtacha chek":"Средний чек","To'lov turlari":"Способы оплаты","Eng ko'p tushum bergan taomlar":"Блюда с наибольшей выручкой","Oxirgi cheklar":"Последние чеки","Hali savdo yo'q.":"Продаж пока нет.","Kunlar bo'yicha":"По дням","Soatlar bo'yicha":"По часам","Yuklanmoqda…":"Загрузка…",
+"Menyu bo'sh.":"Меню пустое.","retsept yo'q":"нет рецепта","ustama":"наценка","Narxi, so'm":"Цена, сум","Kategoriya":"Категория","Retsept, 1 porsiyaga":"Рецепт на 1 порцию","Tanlanmagan":"Не выбрано","Menyudan olib tashlash":"Убрать из меню","Kaboblar":"Шашлыки","Salatlar":"Салаты","Non va shirinlik":"Хлеб и сладкое","Ichimliklar":"Напитки",
+"Xizmat haqi, %":"Обслуживание, %","Xodimlar":"Сотрудники","Xodim taklif qilish":"Пригласить сотрудника","Lavozim":"Должность","Kod olish":"Получить код","Egasi":"Владелец","Kassir":"Кассир","Ofitsiant":"Официант","Oshpaz":"Повар","O'chirish":"Удалить","Stollar":"Столы","O'rinlar soni":"Количество мест","Xodim dasturga kirib, shu kodni yozadi. Kod 2 kun va faqat bir marta ishlaydi.":"Сотрудник входит в программу и вводит этот код. Он действует 2 дня и только один раз.","Ishonchingiz komilmi?":"Вы уверены?","Ha":"Да","Yo'q":"Нет","Stol band, avval hisobni yoping":"Стол занят, сначала закройте счёт","Olib tashlash":"Убрать",
+"Internet yo'q yoki baza javob bermayapti. Qayta urinilmoqda.":"Нет интернета или база не отвечает. Пробуем снова.","Email yoki parol noto'g'ri":"Неверный email или пароль","Bu email bilan akkaunt bor":"Аккаунт с этим email уже есть","Avval pochtadagi havolani bosing":"Сначала подтвердите email по ссылке в письме","Juda ko'p urinish, keyinroq qayta urinib ko'ring":"Слишком много попыток, попробуйте позже","Ruxsat yo'q":"Нет доступа","Kod noto'g'ri yoki muddati o'tgan":"Код неверный или истёк","Oshxona tayyorlashni boshlagan":"Кухня уже начала готовить","Taom sotuvda yo'q":"Блюда нет в продаже","Hisob yopilgan":"Счёт закрыт","Hisob allaqachon yopilgan":"Счёт уже закрыт","Holat allaqachon o'zgargan":"Статус уже изменился","Xatolik":"Ошибка","so'm":"сум","Dastur bazaga ulanmagan":"Программа не подключена к базе","config.js faylidagi key qatoriga Supabase'ning Publishable key kalitini qo'ying.":"Вставьте Publishable key из Supabase в строку key файла config.js."};
+const t=k=>lang==='ru'?R[k]??k:k;
+const num=n=>Math.round(+n||0).toLocaleString('ru-RU'),som=n=>num(n)+' '+t("so'm"),qf=n=>+(+n).toFixed(3);
+const PAY={naqd:'Naqd',karta:'Karta',payme:'Payme',click:'Click'},ROLE={owner:'Egasi',cashier:'Kassir',waiter:'Ofitsiant',cook:'Oshpaz'},ST={new:'Yangi',cooking:'Tayyorlanmoqda',ready:'Tayyor',served:'Berildi'};
+const CATS=['Taomlar','Kaboblar','Salatlar','Non va shirinlik','Ichimliklar'];
+const mins=d=>Math.max(0,Math.floor((Date.now()-new Date(d))/6e4)),p2=n=>String(n).padStart(2,'0'),hm=d=>{d=new Date(d);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const midnight=(back=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-back);return d};
+
+const C=window.KASSA||{},ready=C.url&&C.key&&!/BU_YERGA/.test(C.key);
+const sb=ready?supabase.createClient(C.url,C.key):null;
+let user=null,mem=[],rest=null,role=null,D={tables:[],menu:[],orders:[],ing:[],rec:[],staff:[]},rep=null,offline=false,booted=false;
+let ui={auth:'in',cur:null,cat:null,chk:false,find:'',per:'0'},draft={},busy=false,chan=null,tm,recovery=false,note='';
+
+const ERR=[[/invalid login/i,"Email yoki parol noto'g'ri"],[/already registered/i,"Bu email bilan akkaunt bor"],[/not confirmed/i,"Avval pochtadagi havolani bosing"],[/rate limit|too many/i,"Juda ko'p urinish, keyinroq qayta urinib ko'ring"],[/fetch|network|load failed/i,"Internet yo'q yoki baza javob bermayapti. Qayta urinilmoqda."],[/row-level|permission denied/i,"Ruxsat yo'q"]];
+const emsg=e=>{const m=e?.message||String(e);return t(ERR.find(x=>x[0].test(m))?.[1]||m)};
+function toast(s){(dlg.open?dlg:document.body).append(toastEl);toastEl.textContent=s;clearTimeout(tm);tm=setTimeout(()=>toastEl.textContent='',3500)}
+const ok=async p=>{const{data,error}=await p;if(error)throw error;return data};
+const rpc=(f,a)=>ok(sb.rpc(f,a));
+async function all(q){let r=[];for(let i=0;;i+=1000){const d=await ok(q().range(i,i+999));r=r.concat(d);if(d.length<1000)return r}}
+async function run(f){if(busy)return false;busy=true;document.body.setAttribute('aria-busy','true');let good=true;
+ try{await f()}catch(e){good=false;console.error(e);toast(emsg(e))}
+ busy=false;document.body.removeAttribute('aria-busy');if(rest)await load();else draw();return good}
+
+const own=()=>role==='owner',canOrder=()=>['owner','cashier','waiter'].includes(role),canPay=()=>['owner','cashier'].includes(role),canCook=()=>['owner','cook'].includes(role);
+const TABS=()=>[...(canOrder()?[['zal','Zal']]:[]),['oshxona','Oshxona'],...(own()?[['ombor','Ombor'],['hisobot','Hisobot'],['menyu','Menyu']]:[]),['sozlama','Sozlama']];
+const view=()=>{const h=location.hash.slice(1),T=TABS();return T.some(x=>x[0]===h)?h:T[0][0]};
+const M=id=>D.menu.find(m=>m.id===id),I=id=>D.ing.find(m=>m.id===id),T=id=>D.tables.find(m=>m.id===id),O=id=>D.orders.find(o=>o.table_id===id);
+const live=o=>o?o.order_items.filter(i=>i.status!=='cancelled'):[];
+function sums(items,disc=0){const s=items.reduce((a,i)=>a+i.price*i.qty,0),d=Math.round(s*disc/100),v=Math.round((s-d)*rest.service_pct/100);return{s,d,v,sum:s-d+v}}
+const dl=id=>(draft[id]||[]).filter(l=>M(l.id)),saveDraft=()=>LS.set('kassa-qoralama-'+rest.id,JSON.stringify(draft));
+const dcost=m=>D.rec.filter(r=>r.menu_item_id===m.id).reduce((a,r)=>a+r.qty*(I(r.ingredient_id)?.cost||0),0);
+
+async function boot(){
+ const{data}=await sb.auth.getSession();user=data.session?.user||null;mem=[];rest=null;role=null;
+ if(user){try{const s=await ok(sb.from('staff').select('role,name,restaurants(*)').eq('user_id',user.id));mem=s.filter(x=>x.restaurants);offline=false}catch(e){offline=true;booted=true;draw();setTimeout(boot,5000);return}
+  const m=mem.find(x=>x.restaurants.id===LS.get('kassa-restoran'))||mem[0];if(m)return enter(m)}
+ booted=true;draw()}
+async function enter(m){rest=m.restaurants;role=m.role;LS.set('kassa-restoran',rest.id);try{draft=JSON.parse(LS.get('kassa-qoralama-'+rest.id))||{}}catch{draft={}}
+ if(chan)sb.removeChannel(chan);let w;const hit=()=>{clearTimeout(w);w=setTimeout(load,250)},f={event:'*',schema:'public',filter:'restaurant_id=eq.'+rest.id};
+ chan=sb.channel('r-'+rest.id).on('postgres_changes',{...f,table:'orders'},hit).on('postgres_changes',{...f,table:'order_items'},hit).on('postgres_changes',{...f,table:'menu_items'},hit).subscribe();
+ booted=true;await load()}
+let seq=0;
+async function load(){if(!rest)return;const me=++seq,r=rest.id,f=(n,s='*')=>sb.from(n).select(s).eq('restaurant_id',r);
+ try{const q=[ok(f('dining_tables').eq('active',true).order('name')),ok(f('menu_items').order('name')),ok(f('orders','*,order_items(*)').is('closed_at',null)),ok(f('staff')),ok(sb.from('restaurants').select().eq('id',r))];
+  if(own())q.push(ok(f('ingredients').order('name')),ok(f('recipes')));
+  const[a,b,c,s,rr,i,k]=await Promise.all(q);if(me!==seq||!rest)return;offline=false;
+  if(!rr.length||!s.some(x=>x.user_id===user.id)){rest=null;return boot()}
+  rest=rr[0];D={tables:a.sort((x,y)=>x.name.localeCompare(y.name,'uz',{numeric:true})),menu:b,orders:c,staff:s,ing:i||[],rec:k||[]};
+  if(view()==='hisobot')await report()
+ }catch(e){console.error(e);offline=true}
+ draw()}
+async function report(){const n=+ui.per,from=midnight(n?n-1:0).toISOString(),r=rest.id;
+ const[o,m]=await Promise.all([all(()=>sb.from('orders').select('id,closed_at,total,pay_method,dining_tables(name),order_items(name,price,qty,status)').eq('restaurant_id',r).gte('closed_at',from).order('closed_at').order('id')),
+  all(()=>sb.from('stock_moves').select('id,qty,cost,order_items!inner(orders!inner(closed_at))').eq('restaurant_id',r).in('kind',['sale','cancel']).gte('order_items.orders.closed_at',from).order('id'))]);
+ rep={o,cost:m.reduce((a,x)=>a-x.qty*x.cost,0)}}
+
+const fld=(id,l,v,a='')=>`<label>${t(l)}<input id="${id}" name="${id}" value="${esc(v)}" ${a}></label>`,N='type="number" min="0" step="any" inputmode="decimal" required';
+const langB=()=>`<button type="button" data-a="lang">${lang==='uz'?'Русский':"O'zbekcha"}</button>`;
+const V={
+auth(){const up=ui.auth==='up';return `<div class="gate"><div class="row sp"><h1>${t('Restoran kassasi')}</h1>${langB()}</div><p>${t('Buyurtma, oshxona, ombor va hisobot bitta joyda.')}</p>${note?`<p class="note">${t(note)}</p>`:''}
+ <form data-f="${up?'signup':'signin'}">${fld('email','Email','','type="email" autocomplete="email" required')}${fld('pw','Parol, kamida 8 belgi','',`type="password" minlength="8" autocomplete="${up?'new':'current'}-password" required`)}<button class="go">${t(up?"Ro'yxatdan o'tish":'Kirish')}</button></form>
+ <button data-a="mode">${t(up?'Akkauntim bor':'Yangi akkaunt ochish')}</button>${up?'':`<button data-a="forgot" class="pl">${t('Parolni unutdim')}</button>`}</div>`},
+recover(){return `<div class="gate"><h1>${t('Yangi parol')}</h1><form data-f="newpw">${fld('pw','Parol, kamida 8 belgi','','type="password" minlength="8" autocomplete="new-password" required')}<button class="go">${t('Saqlash')}</button></form></div>`},
+start(){return `<div class="gate"><div class="row sp"><h1>${t('Xush kelibsiz')}</h1>${langB()}</div>
+ <form data-f="create"><h2>${t('Yangi restoran ochish')}</h2>${fld('rn','Restoran nomi','','required maxlength="100"')}${fld('on','Ismingiz','','required')}<button class="go">${t('Ochish')}</button></form>
+ <form data-f="join"><h2>${t("Xodim bo'lib qo'shilish")}</h2><p class="mut">${t('Kodni restoran egasi beradi.')}</p>${fld('code','Taklif kodi','','required autocapitalize="characters" autocomplete="off"')}${fld('jn','Ismingiz','','required')}<button class="go">${t("Qo'shilish")}</button></form><button data-a="out" class="pl">${t('Chiqish')}</button></div>`},
+zal(){if(ui.cur&&T(ui.cur))return order();
+ return `<div><h1>${t('Zal')}</h1><p class="mut">${D.orders.length} ${t('ta stol band')}</p></div>${D.tables.length?`<div class="grid">${D.tables.map(x=>{const o=O(x.id),l=live(o),r=l.some(i=>i.status==='ready'),d=dl(x.id).length;return `<button class="tb ${o?(r?'rdy':'on'):''}" data-a="open" data-id="${x.id}"><strong>${esc(x.name)}</strong><span>${o?`<b class="n">${som(sums(l).sum)}</b><br>${r?t('Taom tayyor'):mins(o.opened_at)+' '+t('daqiqa')}`:`${t("Bo'sh")}, ${x.seats} ${t("o'rin")}`}${d?`<br>${t('Yuborilmagan')}: ${d}`:''}</span></button>`}).join('')}</div>`:empty()}`},
+oshxona(){const g={};D.orders.forEach(o=>live(o).filter(i=>i.status!=='served').forEach(i=>(g[o.id+i.created_at]??={o,at:i.created_at,items:[]}).items.push(i)));
+ const k=Object.values(g).sort((a,b)=>a.at<b.at?-1:1);
+ return `<h1>${t('Oshxona')}</h1>${k.length?`<div class="kit">${k.map(x=>{const st=['new','cooking','ready'].find(s=>x.items.some(i=>i.status===s)),can=st==='ready'||canCook();return `<div class="tk ${st}"><div class="row sp"><b>${esc(T(x.o.table_id)?.name)}</b><span>${t(ST[st])}, ${mins(x.at)} ${t('daq')}</span></div><ul>${x.items.map(i=>`<li><b>${i.qty} ×</b> ${esc(i.name)}</li>`).join('')}</ul>${can?`<button class="go" data-a="step" data-id="${x.items.filter(i=>i.status===st).map(i=>i.id).join()}" data-s="${{new:'cooking',cooking:'ready',ready:'served'}[st]}">${t({new:'Boshlash',cooking:'Tayyor',ready:'Mijozga berildi'}[st])}</button>`:''}</div>`}).join('')}</div>`:`<p>${t("Navbat bo'sh.")}</p>`}`},
+ombor(){const low=D.ing.filter(g=>g.qty<=g.min_qty);
+ return `<div class="row sp"><div><h1>${t('Ombor')}</h1><p class="mut">${t('Qoldiq qiymati')}: ${som(D.ing.reduce((a,g)=>a+Math.max(0,g.qty)*g.cost,0))}</p></div><button class="go" data-a="ing">${t("Mahsulot qo'shish")}</button></div>${low.length?`<p class="red">${t('Kam qoldi')}: ${low.map(g=>esc(g.name)).join(', ')}</p>`:''}
+ ${D.ing.length?`<table><thead><tr><th>${t('Mahsulot')}<th class="r">${t('Qoldiq')}<th class="r hm">${t('Minimum')}<th class="r hm">${t('Tannarx')}<th></thead><tbody>${D.ing.map(g=>`<tr><td><b>${esc(g.name)}</b></td><td class="r n ${g.qty<=g.min_qty?'red':''}">${qf(g.qty)} ${esc(g.unit)}</td><td class="r n hm">${qf(g.min_qty)} ${esc(g.unit)}</td><td class="r n hm">${som(g.cost)}</td><td class="r"><div class="row end"><button data-a="in" data-id="${g.id}">${t('Kirim')}</button><button data-a="ing" data-id="${g.id}">${t('Tahrir')}</button></div></td></tr>`).join('')}</tbody></table>`:`<p>${t("Mahsulot yo'q. Avval mahsulot qo'shing.")}</p>`}`},
+hisobot(){const seg=`<div class="row sp"><h1>${t('Hisobot')}</h1><div class="row seg">${[['0','Bugun'],['7','7 kun'],['30','30 kun']].map(([k,n])=>`<button data-a="per" data-id="${k}" aria-pressed="${ui.per===k}">${t(n)}</button>`).join('')}</div></div>`;
+ if(!rep)return seg+`<p>${t('Yuklanmoqda…')}</p>`;
+ const L=rep.o,sum=L.reduce((a,s)=>a+s.total,0),n=+ui.per;let B;
+ if(!n){const h=L.map(s=>new Date(s.closed_at).getHours()),lo=Math.min(9,...h);B=Array.from({length:24-lo},(_,i)=>[lo+i,L.filter((s,j)=>h[j]===lo+i).reduce((a,s)=>a+s.total,0)])}
+ else B=Array.from({length:n},(_,i)=>{const a=midnight(n-1-i),b=midnight(n-2-i);return[a.getDate()+(n>7?'':'.'+p2(a.getMonth()+1)),L.filter(s=>{const c=new Date(s.closed_at);return c>=a&&c<b}).reduce((x,s)=>x+s.total,0)]});
+ const mx=Math.max(1,...B.map(b=>b[1])),top={};L.forEach(s=>live(s).forEach(i=>{(top[i.name]??=[0,0])[0]+=i.qty;top[i.name][1]+=i.qty*i.price}));
+ const tp=Object.entries(top).sort((a,b)=>b[1][1]-a[1][1]).slice(0,8),hb=(a,v,m,x)=>`<div class="hb"><div class="row sp nw"><span>${esc(a)}</span><span class="n">${x}</span></div><i style="width:${m?v/m*100:0}%"></i></div>`,skip=B.length>15?5:n?1:2;
+ return seg+`<div><p class="mut">${t('Savdo')}</p><p class="big n">${num(sum)}</p><p class="mut">${t("so'm")}</p></div>
+ <div class="kp"><div><span class="mut">${t('Yalpi foyda')}</span><b class="n">${som(sum-rep.cost)}</b><span class="mut">${t('ijara va maoshsiz')}</span></div><div><span class="mut">${t('Mahsulot tannarxi')}</span><b class="n">${som(rep.cost)}</b></div><div><span class="mut">${t('Cheklar')}</span><b>${L.length}</b></div><div><span class="mut">${t("O'rtacha chek")}</span><b class="n">${som(L.length?sum/L.length:0)}</b></div></div>
+ ${L.length?`<div class="rep"><section><h2>${t(n?"Kunlar bo'yicha":"Soatlar bo'yicha")}</h2><div class="bars">${B.map(b=>`<div title="${b[0]}: ${som(b[1])}" style="height:${b[1]/mx*100}%"></div>`).join('')}</div><div class="lb">${B.map((b,i)=>`<span>${i%skip?'':b[0]}</span>`).join('')}</div></section>
+ <section><h2>${t("To'lov turlari")}</h2>${Object.keys(PAY).map(k=>{const v=L.filter(s=>s.pay_method===k).reduce((a,s)=>a+s.total,0);return hb(t(PAY[k]),v,sum,num(v))}).join('')}</section>
+ <section><h2>${t("Eng ko'p tushum bergan taomlar")}</h2>${tp.map(([a,[q,v]])=>hb(a,v,tp[0][1][1],q+' '+t('ta')+', '+num(v))).join('')}</section>
+ <section><h2>${t('Oxirgi cheklar')}</h2><table><tbody>${L.slice(-10).reverse().map(s=>`<tr><td>${esc(s.dining_tables?.name)}<br><span class="mut">${n?p2(new Date(s.closed_at).getDate())+'.'+p2(new Date(s.closed_at).getMonth()+1)+' ':''}${hm(s.closed_at)}</span></td><td class="r n">${num(s.total)}<br><span class="mut">${t(PAY[s.pay_method])}</span></td></tr>`).join('')}</tbody></table></section></div>`:`<p>${t("Hali savdo yo'q.")}</p>`}`},
+menyu(){const A=D.menu.filter(m=>m.active);
+ return `<div class="row sp"><h1>${t('Menyu')}</h1><button class="go" data-a="dish">${t("Taom qo'shish")}</button></div>${A.length?cats().map(c=>`<section><h2>${esc(t(c))}</h2><table><tbody>${A.filter(m=>m.category===c).map(m=>{const k=dcost(m);return `<tr><td><b>${esc(m.name)}</b><br><span class="mut">${k?`${t('Tannarx')} ${num(k)}, ${t('ustama')} ${Math.round((m.price-k)/k*100)}%`:t("retsept yo'q")}</span></td><td class="r n">${num(m.price)}</td><td class="r"><div class="row end"><button data-a="stop" data-id="${m.id}" ${m.stopped?'class="red"':''}>${t(m.stopped?"To'xtatilgan":'Sotuvda')}</button><button data-a="dish" data-id="${m.id}">${t('Tahrir')}</button></div></td></tr>`}).join('')}</tbody></table></section>`).join(''):`<p>${t("Menyu bo'sh.")}</p>${D.tables.length?'':empty()}`}`},
+sozlama(){return `<div class="row sp"><h1>${t('Sozlama')}</h1><div class="row">${langB()}<button data-a="out">${t('Chiqish')}</button></div></div>
+ ${mem.length>1?`<label>${t('Restoran nomi')}<select id="sw">${mem.map(m=>`<option value="${m.restaurants.id}" ${m.restaurants.id===rest.id?'selected':''}>${esc(m.restaurants.name)}</option>`).join('')}</select></label>`:''}
+ ${own()?`<form data-f="rest" class="two">${fld('sn','Restoran nomi',rest.name,'required maxlength="100"')}${fld('sv','Xizmat haqi, %',rest.service_pct,N+' max="100"')}<button class="go">${t('Saqlash')}</button></form>
+ <section><div class="row sp"><h2>${t('Stollar')}</h2><button data-a="tbl">${t("Stol qo'shish")}</button></div><table><tbody>${D.tables.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td class="r">${x.seats} ${t("o'rin")}</td><td class="r"><button data-a="tbl" data-id="${x.id}">${t('Tahrir')}</button></td></tr>`).join('')}</tbody></table></section>`:''}
+ <section><div class="row sp"><h2>${t('Xodimlar')}</h2>${own()?`<button data-a="invite">${t('Xodim taklif qilish')}</button>`:''}</div><table><tbody>${D.staff.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${t(ROLE[s.role])}</td><td class="r">${own()&&s.role!=='owner'?`<button data-a="fire" data-id="${s.user_id}">${t("O'chirish")}</button>`:''}</td></tr>`).join('')}</tbody></table></section>`}
+};
+const cats=()=>{const h=[...new Set(D.menu.filter(m=>m.active).map(m=>m.category))];return[...CATS.filter(c=>h.includes(c)),...h.filter(c=>!CATS.includes(c))]};
+const empty=()=>`<p>${t("Hali stol yo'q.")}</p>`+(own()?`<div class="row"><button class="go" data-a="seed">${t("Namuna menyu va stollarni qo'shish")}</button><button data-a="tbl">${t("Stol qo'shish")}</button></div>`:`<p>${t("Restoran egasi stol va menyu qo'shishi kerak.")}</p>`);
+const curCat=()=>cats().includes(ui.cat)?ui.cat:cats()[0];
+const dishes=()=>{const f=ui.find.trim().toLowerCase(),c=curCat();return D.menu.filter(m=>m.active&&(f?m.name.toLowerCase().includes(f):m.category===c)).map(m=>`<button class="dish" data-a="add" data-id="${m.id}" ${m.stopped?'disabled':''}><span>${esc(m.name)}</span><span class="n">${m.stopped?t("To'xtatilgan"):som(m.price)}</span></button>`).join('')||`<p>${t('Topilmadi.')}</p>`};
+function order(){const x=T(ui.cur),o=O(x.id),L=live(o),dr=dl(x.id),s=sums([...L,...dr.map(l=>({price:M(l.id).price,qty:l.qty}))]),c=[...L,...dr].reduce((a,l)=>a+l.qty,0);
+ return `<div class="row"><button data-a="back">← ${t('Zal')}</button><h1>${esc(x.name)}</h1></div><div class="ord ${ui.chk?'c':''}"><section class="mn"><div class="f"><input id="find" type="search" placeholder="${t('Taom qidirish')}" aria-label="${t('Taom qidirish')}" value="${esc(ui.find)}"><div class="cats scroll">${cats().map(n=>`<button data-a="cat" data-id="${esc(n)}" aria-pressed="${curCat()===n}">${esc(t(n))}</button>`).join('')}</div><div class="grid" id="dishes">${dishes()}</div></div></section>
+ <section class="chk"><div class="row sp"><h2>${t('Chek')}</h2><button data-a="chk">${t("Taom qo'shish")}</button></div><div>${L.map(i=>`<div class="ln"><div><b>${esc(i.name)} × ${i.qty}</b><br><span class="mut n">${num(i.qty*i.price)}, ${t(ST[i.status])}</span></div>${i.status==='new'?`<button data-a="cancel" data-id="${i.id}">${t('Bekor qilish')}</button>`:''}</div>`).join('')}
+ ${dr.map(l=>{const m=M(l.id);return `<div class="ln"><div><b>${esc(m.name)}</b><br><span class="n red">${num(l.qty*m.price)}, ${t('yuborilmagan')}</span></div><div class="q"><button data-a="dec" data-id="${l.id}" aria-label="−1">−</button><span>${l.qty}</span><button data-a="add" data-id="${l.id}" aria-label="+1">+</button></div></div>`}).join('')}${c?'':`<p class="mut">${t('Menyudan taom tanlang.')}</p>`}</div>
+ ${c?`<div><div class="row sp"><span>${t('Taomlar')}</span><span class="n">${num(s.s)}</span></div><div class="row sp"><span>${t('Xizmat')} ${rest.service_pct}%</span><span class="n">${num(s.v)}</span></div></div><div class="tot n">${som(s.sum)}</div><button class="go" data-a="send" ${dr.length?'':'disabled'}>${t('Oshxonaga yuborish')}</button>${canPay()&&L.length?`<button data-a="pay">${t('Hisobni yopish')}</button>`:''}`:''}</section>
+ <button id="bar" class="go" data-a="chk"><span>${t('Chek')}, ${c} ${t('ta')}</span><span class="n">${som(s.sum)}</span></button></div>`}
+
+function draw(){document.documentElement.lang=lang;document.title=rest?.name||t('Restoran kassasi');
+ const inApp=!!(user&&rest&&!recovery);$('header').hidden=!inApp;$('#off').hidden=!offline;$('#off').textContent=t("Internet yo'q yoki baza javob bermayapti. Qayta urinilmoqda.");
+ if(!ready){app.innerHTML=`<div class="gate"><h1>${t('Dastur bazaga ulanmagan')}</h1><p>${t("config.js faylidagi key qatoriga Supabase'ning Publishable key kalitini qo'ying.")}</p></div>`;return}
+ if(!booted){app.innerHTML=`<p>${t('Yuklanmoqda…')}</p>`;return}
+ const a=document.activeElement,keep=app.contains(a)&&/INPUT|SELECT/.test(a.tagName)&&a.id;
+ const k=inApp?view():recovery?'recover':user?(offline?null:'start'):'auth';
+ if(keep&&k!=='zal')return;
+ if(inApp){$('#rname').textContent=rest.name;$('nav').innerHTML=TABS().map(([h,n])=>`<a href="#${h}" ${h===k?'aria-current="page"':''}>${t(n)}</a>`).join('')}
+ const sl=$('.cats')?.scrollLeft,pos=keep&&a.selectionStart;app.innerHTML=k?V[k]():'';if(sl&&$('.cats'))$('.cats').scrollLeft=sl;
+ if(keep){const e=document.getElementById(keep);e?.focus();try{e.setSelectionRange(pos,pos)}catch{}}}
+const fresh=()=>{document.activeElement?.blur?.();draw()};
+function show(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',()=>document.body.append(toastEl));
+let submit;const form=(h,f)=>{submit=f;show(`<form data-f="dlg">${h}<div class="two"><button type="button" data-a="x">${t('Bekor')}</button><button class="go">${t('Saqlash')}</button></div></form>`)};
+const ask=(q,f)=>{submit=f;show(`<form data-f="dlg"><h2>${esc(q)}</h2><p>${t('Ishonchingiz komilmi?')}</p><div class="two"><button type="button" data-a="x">${t("Yo'q")}</button><button class="go">${t('Ha')}</button></div></form>`)};
+const ins=(n,v)=>ok(sb.from(n).insert(v).select()),upd=(n,id,v)=>ok(sb.from(n).update(v).eq('id',id));
+
+const A={
+x(){dlg.close()},lang(){lang=lang==='uz'?'ru':'uz';LS.set('kassa-til',lang);fresh()},mode(){ui.auth=ui.auth==='up'?'in':'up';note='';fresh()},
+forgot(){const e=$('#email').value.trim();if(!e)return toast(t('Avval emailni yozing'));run(async()=>{await ok(sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname}));note='Pochtangizga xat yubordik. Undagi havolani bosing, keyin shu yerda kiring.'})},
+async out(){await sb.auth.signOut({scope:'local'});if(chan)sb.removeChannel(chan);chan=null;rest=null;user=null;rep=null;ui.cur=null;fresh()},
+open(id){ui.cur=id;ui.chk=!!O(id)||dl(id).length>0;ui.find='';draw();scrollTo(0,0)},back(){ui.cur=null;fresh()},cat(c){ui.cat=c;ui.find='';fresh()},chk(){ui.chk=!ui.chk;fresh();scrollTo(0,0)},
+per(k){ui.per=k;rep=null;draw();load()},
+add(id){const l=draft[ui.cur]??=[],x=l.find(i=>i.id===id);x?x.qty++:l.push({id,qty:1});saveDraft();draw()},
+dec(id){draft[ui.cur]=draft[ui.cur].map(l=>l.id===id?{...l,qty:l.qty-1}:l).filter(l=>l.qty>0);saveDraft();draw()},
+send(){const c=ui.cur;run(async()=>{await rpc('send_order',{p_table:c,p_items:dl(c)});delete draft[c];saveDraft();toast(t('Oshxonaga yuborildi'))})},
+cancel(id){run(()=>rpc('cancel_item',{p_item:id}))},
+step(ids,b){run(async()=>{for(const i of ids.split(','))await rpc('set_item_status',{p_item:i,p_status:b.dataset.s})})},
+pay(){if(dl(ui.cur).length)return toast(t('Avval yuborilmagan taomlarni oshxonaga yuboring'));const s=sums(live(O(ui.cur)));
+ show(`<div class="f"><h2>${esc(T(ui.cur).name)}: ${t('Hisobni yopish')}</h2><p class="tot n" id="ptot">${som(s.sum)}</p><label>${t('Chegirma')}<select id="disc">${[0,5,10,15,20,50].map(d=>`<option value="${d}">${d}%</option>`).join('')}</select></label>${fld('cash','Mijoz bergan naqd pul (qaytim uchun)','','type="number" min="0" inputmode="numeric"')}<p id="chg" class="mut"></p><div class="two">${Object.entries(PAY).map(([k,n])=>`<button class="go" data-a="paid" data-id="${k}">${t(n)}</button>`).join('')}</div><button data-a="x">${t('Bekor')}</button></div>`)},
+paid(k){const o=O(ui.cur),x=T(ui.cur);if(!o)return;const L=live(o),d=+$('#disc').value,s=sums(L,d),c=+$('#cash').value;if(k==='naqd'&&c&&c<s.sum)return toast(t('Berilgan pul yetarli emas'));
+ run(async()=>{const sum=await rpc('close_order',{p_order:o.id,p_pay:k,p_discount:d});ui.cur=null;ui.chk=false;
+ show(`<div class="f"><div class="ce"><h2>${esc(rest.name)}</h2><p class="mut">${esc(x.name)}, ${new Date().toLocaleDateString('ru-RU')} ${hm(new Date())}</p></div><table><tbody>${L.map(i=>`<tr><td>${esc(i.name)} × ${i.qty}</td><td class="r n">${num(i.qty*i.price)}</td></tr>`).join('')}${s.d?`<tr><td>${t('Chegirma')} ${d}%</td><td class="r n">−${num(s.d)}</td></tr>`:''}<tr><td>${t('Xizmat')}</td><td class="r n">${num(s.v)}</td></tr></tbody></table><div class="row sp"><b>${t('Jami')}, ${t(PAY[k])}</b><b class="n">${som(sum)}</b></div>${k==='naqd'&&c?`<div class="row sp"><span>${t('Qaytim')}</span><span class="n">${som(c-sum)}</span></div>`:''}<p class="mut">${t('Bu fiskal chek emas.')}</p><div class="two np"><button data-a="print">${t('Chop etish')}</button><button class="go" data-a="x">${t('Yopish')}</button></div></div>`)})},
+print(){print()},
+in(id){const g=I(id);form(`<h2>${esc(g.name)}: ${t('Kirim')}</h2><label>${t('Miqdor')}, ${esc(g.unit)}<input id="iq" name="iq" ${N}></label>${fld('ip',"1 birlik narxi, so'm",g.cost,N)}`,d=>rpc('stock_in',{p_ing:id,p_qty:+d.iq,p_cost:+d.ip}))},
+ing(id){const g=id?I(id):{name:'',unit:'kg',qty:0,min_qty:0,cost:0};form(`<h2>${t(id?'Tahrir':"Mahsulot qo'shish")}</h2>${fld('gn','Nomi',g.name,'required')}<div class="two">${fld('gu','Birlik',g.unit,'required')}<label>${t('Qoldiq')}<input id="gq" name="gq" type="number" step="any" required value="${qf(g.qty)}"></label></div><div class="two">${fld('gm','Minimum',qf(g.min_qty),N)}${fld('gc','Tannarx',g.cost,N)}</div>`,d=>{const v={name:d.gn,unit:d.gu,min_qty:+d.gm,cost:+d.gc};if(!id||+d.gq!==qf(g.qty))v.qty=+d.gq;return id?upd('ingredients',id,v):ins('ingredients',{...v,restaurant_id:rest.id})})},
+dish(id){const m=id?M(id):{name:'',category:'Taomlar',price:''},r=D.rec.filter(x=>x.menu_item_id===id),cs=[...new Set([...CATS,...cats()])];
+ form(`<h2>${t(id?'Tahrir':"Taom qo'shish")}</h2>${fld('mn','Nomi',m.name,'required')}<div class="two">${fld('mp',"Narxi, so'm",m.price,N)}<label>${t('Kategoriya')}<select id="mc" name="mc">${cs.map(c=>`<option value="${esc(c)}" ${m.category===c?'selected':''}>${esc(t(c))}</option>`).join('')}</select></label></div><p><b>${t('Retsept, 1 porsiyaga')}</b></p>${Array.from({length:Math.max(5,r.length+1)},(_,i)=>`<div class="two"><select id="ri${i}" name="ri${i}" aria-label="${t('Mahsulot')} ${i+1}"><option value="">${t('Tanlanmagan')}</option>${D.ing.map(g=>`<option value="${g.id}" ${r[i]?.ingredient_id===g.id?'selected':''}>${esc(g.name)}, ${esc(g.unit)}</option>`).join('')}</select><input id="rq${i}" name="rq${i}" aria-label="${t('Miqdor')} ${i+1}" type="number" min="0" step="any" value="${r[i]?.qty??''}"></div>`).join('')}${id?`<button type="button" data-a="hide" data-id="${id}" class="red">${t('Menyudan olib tashlash')}</button>`:''}`,async d=>{
+ const v={name:d.mn,price:+d.mp,category:d.mc};let k=id;if(id)await upd('menu_items',id,v);else k=(await ins('menu_items',{...v,restaurant_id:rest.id}))[0].id;
+ const q={};for(let i=0;d['ri'+i]!==undefined;i++)if(d['ri'+i]&&+d['rq'+i]>0)q[d['ri'+i]]=(q[d['ri'+i]]||0)+ +d['rq'+i];
+ const rows=Object.entries(q).map(([g,n])=>({restaurant_id:rest.id,menu_item_id:k,ingredient_id:g,qty:n})),gone=r.map(x=>x.ingredient_id).filter(g=>!q[g]);
+ if(rows.length)await ok(sb.from('recipes').upsert(rows,{onConflict:'menu_item_id,ingredient_id'}));if(gone.length)await ok(sb.from('recipes').delete().eq('menu_item_id',k).in('ingredient_id',gone))})},
+hide(id){ask(M(id).name+': '+t('Menyudan olib tashlash'),()=>upd('menu_items',id,{active:false}))},stop(id){run(()=>upd('menu_items',id,{stopped:!M(id).stopped}))},
+tbl(id){const x=id?T(id):{name:String(D.tables.length+1),seats:4};form(`<h2>${t(id?'Tahrir':"Stol qo'shish")}</h2>${fld('tn','Nomi',x.name,'required')}${fld('ts',"O'rinlar soni",x.seats,'type="number" min="1" step="1" required')}${id?`<button type="button" data-a="tdel" data-id="${id}" class="red">${t('Olib tashlash')}</button>`:''}`,d=>id?upd('dining_tables',id,{name:d.tn,seats:+d.ts}):ins('dining_tables',{name:d.tn,seats:+d.ts,restaurant_id:rest.id}))},
+tdel(id){if(O(id))return toast(t('Stol band, avval hisobni yoping'));ask(T(id).name+': '+t('Olib tashlash'),()=>upd('dining_tables',id,{active:false}))},
+invite(){show(`<form data-f="invite"><h2>${t('Xodim taklif qilish')}</h2><label>${t('Lavozim')}<select id="ro" name="ro">${['waiter','cook','cashier'].map(r=>`<option value="${r}">${t(ROLE[r])}</option>`).join('')}</select></label><div class="two"><button type="button" data-a="x">${t('Bekor')}</button><button class="go">${t('Kod olish')}</button></div></form>`)},
+fire(id){ask(D.staff.find(s=>s.user_id===id).name+': '+t("O'chirish"),()=>ok(sb.from('staff').delete().eq('restaurant_id',rest.id).eq('user_id',id)))},
+seed(){run(async()=>{const r=rest.id,G=[['Guruch','kg',20,22000],["Mol go'shti",'kg',10,95000],['Sabzi','kg',10,6000],['Un','kg',20,7000],['Piyoz','kg',10,4000],['Pomidor','kg',8,18000],["Ko'k choy",'kg',1,90000],['Kola 0,5 l','dona',24,7000]];
+ const g=await ins('ingredients',G.map(x=>({restaurant_id:r,name:x[0],unit:x[1],qty:x[2],min_qty:x[2]/5,cost:x[3]}))),gi=n=>g.find(x=>x.name===G[n][0]).id;
+ const P=[["To'y oshi",0,45000,{0:.15,1:.12,2:.15,4:.05}],["Qo'l lag'mon",0,42000,{3:.15,1:.1,4:.05,5:.08}],['Manti, 5 dona',0,40000,{3:.12,1:.14,4:.12}],['Qiyma kabob',1,22000,{1:.11,4:.03}],['Achchiq-chuchuk',2,16000,{5:.15,4:.05}],['Tandir non',3,6000,{3:.25}],["Ko'k choy, choynak",4,8000,{6:.006}],['Kola 0,5 l',4,14000,{7:1}]];
+ const m=await ins('menu_items',P.map(x=>({restaurant_id:r,name:x[0],category:CATS[x[1]],price:x[2]})));
+ await ins('recipes',P.flatMap(x=>Object.entries(x[3]).map(([i,q])=>({restaurant_id:r,menu_item_id:m.find(y=>y.name===x[0]).id,ingredient_id:gi(i),qty:q}))));
+ await ins('dining_tables',Array.from({length:6},(_,i)=>({restaurant_id:r,name:'Stol '+(i+1),seats:4})))})}
+};
+const F={
+signin:d=>run(async()=>{await ok(sb.auth.signInWithPassword({email:d.email.trim(),password:d.pw}));note='';await boot()}),
+signup:d=>run(async()=>{const r=await ok(sb.auth.signUp({email:d.email.trim(),password:d.pw,options:{emailRedirectTo:location.origin+location.pathname}}));if(r.session)await boot();else{note='Pochtangizga xat yubordik. Undagi havolani bosing, keyin shu yerda kiring.';ui.auth='in'}}),
+newpw:d=>run(async()=>{await ok(sb.auth.updateUser({password:d.pw}));recovery=false;toast(t("Parol o'zgardi"));await boot()}),
+create:d=>run(async()=>{LS.set('kassa-restoran',await rpc('create_restaurant',{p_name:d.rn.trim(),p_owner:d.on.trim()}));location.hash='zal';await boot()}),
+join:d=>run(async()=>{LS.set('kassa-restoran',await rpc('join_restaurant',{p_code:d.code,p_name:d.jn.trim()}));await boot()}),
+rest:d=>run(()=>upd('restaurants',rest.id,{name:d.sn,service_pct:+d.sv})),
+invite:d=>run(async()=>{const c=await rpc('create_invite',{p_rest:rest.id,p_role:d.ro});show(`<div class="f"><h2>${t('Taklif kodi')}: ${t(ROLE[d.ro])}</h2><p class="tot code">${esc(c)}</p><p>${t('Xodim dasturga kirib, shu kodni yozadi. Kod 2 kun va faqat bir marta ishlaydi.')}</p><button class="go" data-a="x">${t('Yopish')}</button></div>`)}),
+dlg:async d=>{const f=submit;if(await run(()=>f(d)))dlg.close()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.id,b)});
+document.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));document.activeElement?.blur?.();F[e.target.dataset.f](d)});
+document.addEventListener('input',e=>{if(e.target.id==='find'){ui.find=e.target.value;$('#dishes').innerHTML=dishes()}
+ if(['cash','disc'].includes(e.target.id)&&O(ui.cur)){const s=sums(live(O(ui.cur)),+$('#disc').value),c=+$('#cash').value;$('#ptot').textContent=som(s.sum);$('#chg').textContent=c?t('Qaytim')+': '+som(Math.max(0,c-s.sum)):''}});
+document.addEventListener('change',e=>{if(e.target.id==='sw'){e.target.blur();LS.set('kassa-restoran',e.target.value);ui.cur=null;rep=null;boot()}});
+addEventListener('hashchange',()=>{ui.cur=null;rep=null;fresh();scrollTo(0,0);if(rest&&view()==='hisobot')load()});
+addEventListener('online',()=>load());document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+setInterval(()=>{if(!document.hidden&&!busy)load()},15000);
+if(ready){sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){recovery=true;draw()}});boot()}
+draw();
+}
+</script></body></html>
